@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nex Profit - Telegram Mini App (Admin Edition)</title>
+  <title>Nex Profit - Telegram Mini App (Pro Edition)</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     .page { display: none; }
@@ -14,6 +16,7 @@
 </head>
 <body class="bg-slate-950 text-white font-sans antialiased min-h-screen flex flex-col justify-between select-none">
 
+  <!-- ================= SPLASH SCREEN ================= -->
   <div id="splash-screen" class="page active fixed inset-0 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex-col items-center justify-center z-50">
     <div class="text-center space-y-4 animate-bounce">
       <div class="w-24 h-24 bg-gradient-to-tr from-blue-500 to-cyan-400 rounded-3xl flex items-center justify-center mx-auto shadow-lg shadow-blue-500/30">
@@ -27,15 +30,21 @@
     </div>
   </div>
 
+  <!-- ================= AUTH PAGES (Sign Up / Login) ================= -->
   <div id="auth-page" class="page flex-col items-center justify-center p-6 my-auto">
     <div class="w-full max-w-md bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-xl">
       
+      <!-- Tab Headers -->
       <div class="flex border-b border-slate-800 mb-6">
         <button id="tab-signup-btn" onclick="switchAuthTab('signup')" class="w-1/2 pb-3 text-center border-b-2 border-blue-500 text-blue-400 font-semibold transition">Sign Up</button>
         <button id="tab-login-btn" onclick="switchAuthTab('login')" class="w-1/2 pb-3 text-center border-b-2 border-transparent text-slate-400 font-semibold transition">Login</button>
       </div>
 
+      <!-- Sign Up Form -->
       <form id="signup-form" onsubmit="handleAuth(event, 'signup')" class="space-y-4">
+        <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 text-center text-xs text-blue-400">
+          🎁 አሁን ተመዝግበው የ <strong>150 ETB</strong> የእንኳን ደህና መጡ ስጦታ ያግኙ!
+        </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Full Name (ወይም Admin ID ያስገቡ)</label>
           <input type="text" id="signup-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition" placeholder="John Doe">
@@ -51,6 +60,7 @@
         <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 font-semibold py-3 rounded-xl shadow-lg shadow-blue-600/20 active:scale-[0.98] transition mt-2">Create Account</button>
       </form>
 
+      <!-- Login Form -->
       <form id="login-form" onsubmit="handleAuth(event, 'login')" class="space-y-4 hidden">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Full Name / Admin ID</label>
@@ -68,8 +78,10 @@
     </div>
   </div>
 
+  <!-- ================= MAIN DASHBOARD CONTAINER ================= -->
   <main id="main-dashboard" class="page flex-col flex-1 pb-24 overflow-y-auto hidden">
     
+    <!-- Top Bar -->
     <div class="flex items-center justify-between p-4 bg-slate-900/40 border-b border-slate-900 sticky top-0 backdrop-blur-md z-40">
       <div class="flex items-center space-x-3">
         <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -81,6 +93,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <!-- 🔴 ADMIN BUTTON -->
         <button id="admin-nav-shortcut" onclick="switchTab('admin')" class="hidden bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-red-400/30 flex items-center gap-1 transition">
           <i class="fa-solid fa-lock-open animate-pulse"></i> Admin Panel
         </button>
@@ -88,13 +101,15 @@
       </div>
     </div>
 
+    <!-- Sub-tabs -->
     <div class="p-4 flex-1">
       
+      <!-- 1. HOME TAB -->
       <section id="home-tab" class="dashboard-tab space-y-4">
         <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 shadow-xl relative overflow-hidden">
           <div class="absolute right-[-10%] bottom-[-20%] text-white/5 text-9xl font-bold"><i class="fa-solid fa-wallet"></i></div>
           <p class="text-blue-100 text-xs font-medium tracking-wider mb-1">TOTAL BALANCE</p>
-          <h2 class="text-3xl font-black mb-4"><span id="user-balance">0.00</span> <span class="text-lg font-normal">ETB</span></h2>
+          <h2 class="text-3xl font-black mb-4"><span id="user-balance">150.00</span> <span class="text-lg font-normal">ETB</span></h2>
           <div class="flex space-x-3">
             <button onclick="switchTab('wallet')" class="flex-1 bg-white/10 backdrop-blur-md hover:bg-white/20 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-arrow-down"></i> Deposit</button>
             <button onclick="switchTab('wallet')" class="flex-1 bg-slate-950/40 hover:bg-slate-950/60 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw</button>
@@ -118,6 +133,7 @@
         </div>
       </section>
 
+      <!-- 2. INVEST TAB -->
       <section id="invest-tab" class="dashboard-tab space-y-4 hidden">
         <div class="mb-2">
           <h3 class="text-lg font-bold">Investment Packages</h3>
@@ -126,7 +142,9 @@
         <div id="packages-container" class="space-y-3"></div>
       </section>
 
+      <!-- 3. WALLET TAB -->
       <section id="wallet-tab" class="dashboard-tab space-y-5 hidden">
+        <!-- Deposit Section -->
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
             <i class="fa-solid fa-money-bill-transfer"></i>
@@ -148,19 +166,37 @@
           </div>
         </div>
 
+        <!-- Withdrawal Section -->
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
-            <i class="fa-solid fa-building-columns"></i>
-            <h3>Withdraw Money (ገንዘብ ማውጫ)</h3>
+          <div class="flex items-center justify-between text-emerald-400 font-bold text-sm">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-building-columns"></i>
+              <h3>Withdraw Money (ገንዘብ ማውጫ)</h3>
+            </div>
+            <span class="text-[10px] bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded text-emerald-400">Min: 500 ETB</span>
           </div>
-          <div class="space-y-3">
-            <input type="number" id="with-amount" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Min. 100 ETB">
-            <input type="text" id="with-phone" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Telebirr Phone Number">
+          
+          <!-- Save Info Component -->
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <label class="block text-[11px] text-slate-400">የቴሌብር አካውንት መረጃዎን ያስቀምጡ (Save Info)</label>
+            <div class="flex gap-2">
+              <input type="text" id="saved-with-phone" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-500" placeholder="Telebirr phone (e.g. 09...)">
+              <button onclick="saveWithdrawAccount()" class="bg-blue-600 hover:bg-blue-500 px-3 py-2 rounded-lg text-xs font-bold transition"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            </div>
+            <p id="save-status-text" class="text-[10px] text-slate-500 italic hidden">✓ አካውንትዎ በሚገባ ተቀምጧል!</p>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">የማውጫ መጠን (Amount)</label>
+              <input type="number" id="with-amount" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Minimum 500 ETB">
+            </div>
             <button onclick="submitWithdraw()" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs shadow-lg active:scale-95 transition">Withdraw Now</button>
           </div>
         </div>
       </section>
 
+      <!-- 4. ABOUT TAB -->
       <section id="about-tab" class="dashboard-tab space-y-4 hidden">
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4 text-center">
           <div class="w-16 h-16 bg-blue-600/10 border border-blue-500/20 rounded-2xl flex items-center justify-center mx-auto text-blue-400 text-2xl">
@@ -173,6 +209,7 @@
         </div>
       </section>
 
+      <!-- 5. DAILY TASK TAB -->
       <section id="daily-task-tab" class="dashboard-tab space-y-4 hidden">
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center space-y-6">
           <div>
@@ -194,6 +231,7 @@
         </div>
       </section>
 
+      <!-- 🔴 6. ADMIN EXCLUSIVE TAB -->
       <section id="admin-tab" class="dashboard-tab space-y-6 hidden">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
           <div>
@@ -206,7 +244,7 @@
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
             <span class="text-[10px] text-slate-400 block">ተመዝጋቢ</span>
-            <span id="admin-total-users" class="text-base font-bold text-white">1</span>
+            <span id="admin-total-users" class="text-base font-bold text-white">124</span>
           </div>
           <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
             <span class="text-[10px] text-slate-400 block">ጠቅላላ ገቢ</span>
@@ -220,22 +258,19 @@
 
         <div class="space-y-2">
           <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-clock text-amber-500"></i> የሚጠባበቁ ገቢዎች (Pending Deposits)</h4>
-          <div id="admin-deposit-queue" class="space-y-2 max-h-48 overflow-y-auto">
-            <p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የገቢ ጥያቄ የለም።</p>
-          </div>
+          <div id="admin-deposit-queue" class="space-y-2 max-h-48 overflow-y-auto"></div>
         </div>
 
         <div class="space-y-2">
           <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-clock text-emerald-500"></i> የሚጠባበቁ ወጪዎች (Pending Withdrawals)</h4>
-          <div id="admin-withdraw-queue" class="space-y-2 max-h-48 overflow-y-auto">
-            <p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የወጪ ጥያቄ የለም።</p>
-          </div>
+          <div id="admin-withdraw-queue" class="space-y-2 max-h-48 overflow-y-auto"></div>
         </div>
       </section>
 
     </div>
   </main>
 
+  <!-- ================= BOTTOM NAVIGATION BAR ================= -->
   <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 px-4 py-2 flex justify-between items-center z-40 hidden">
     <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-blue-500 flex-1 py-1">
       <i class="fa-solid fa-house text-lg"></i><span class="text-[10px] font-medium">Home</span>
@@ -254,25 +289,25 @@
     </button>
   </nav>
 
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
   <script>
-    // App Security Context
-    const SYSTEM_ADMIN_ID = "8252240240"; // 🔴 ያንተ መለያ ID! ስትመዘገብ ወይም ስትገባ በዚህ ስም ግባ።
+    const SYSTEM_ADMIN_ID = "ADMIN77"; 
     let isAdminUser = false;
 
-    // User State
-    let currentBalance = 0.00;
+    // 🎁 User State Initialized with 150 ETB Registration Bonus
+    let currentBalance = 150.00; 
     let activePackages = 0;
     let todayEarning = 0.00;
     let canDoTask = true;
+    let savedPhoneAccount = ""; // Stores user's saved withdrawal phone
 
-    // Simulated Central Admin Database Data (In-Memory Queue)
-    let globalUsersCount = 124; // Mocking starter registered users
+    let globalUsersCount = 124; 
     let pendingDeposits = [
       { id: 101, user: "Abebe Kassahun", amount: 1000, txn: "TXN984310" },
       { id: 102, user: "Chala Kebede", amount: 5000, txn: "TXN112049" }
     ];
     let pendingWithdrawals = [
-      { id: 201, user: "Aster Tolossa", amount: 1200, phone: "0911223344" }
+      { id: 201, user: "Aster Tolossa", amount: 600, phone: "0911223344" }
     ];
 
     const packages = [
@@ -295,6 +330,7 @@
       }, 2500);
       renderPackages();
       refreshAdminPanel();
+      updateUI();
     });
 
     function switchAuthTab(type) {
@@ -316,24 +352,29 @@
       }
     }
 
-    // Auth Engine with Security Check
     function handleAuth(event, type) {
       event.preventDefault();
       const inputName = type === 'signup' ? document.getElementById('signup-name').value : document.getElementById('login-name').value;
       
-      // Check if user is entering using the MASTER ADMIN ID
       if(inputName.trim() === SYSTEM_ADMIN_ID) {
         isAdminUser = true;
         document.getElementById('admin-nav-shortcut').classList.remove('hidden');
         document.getElementById('user-status-badge').className = "bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-1 rounded-full border border-red-500/20";
         document.getElementById('user-status-badge').innerText = "System Owner";
         document.getElementById('user-display-name').innerText = "Temesgen (Admin)";
+        currentBalance = 50000.00; // Give admin a demo large balance
       } else {
         isAdminUser = false;
         document.getElementById('admin-nav-shortcut').classList.add('hidden');
         document.getElementById('user-display-name').innerText = inputName;
+        
+        // Bonus Notification for actual users signing up
+        if(type === 'signup') {
+          alert("እንኳን ደህና መጡ! የ 150 ETB የመመዝገቢያ ቦነስ በነፃ አካውንትዎ ላይ ተጨምሯል።");
+        }
       }
 
+      updateUI();
       document.getElementById('auth-page').classList.replace('active', 'hidden');
       document.getElementById('main-dashboard').classList.add('active');
       document.getElementById('bottom-nav').classList.remove('hidden');
@@ -424,14 +465,12 @@
       }, 1000);
     }
 
-    // Wallet Action pushing to Admin Queues
     function submitDeposit() {
       const amount = document.getElementById('dep-amount').value;
       const txn = document.getElementById('dep-txnid').value;
       const uName = document.getElementById('user-display-name').innerText;
       
       if(amount && txn) {
-        // Push to real-time admin queue
         pendingDeposits.push({
           id: Date.now(),
           user: uName,
@@ -449,32 +488,58 @@
       }
     }
 
+    // 💾 Account Save Logic
+    function saveWithdrawAccount() {
+      const phoneInput = document.getElementById('saved-with-phone').value;
+      if (phoneInput.trim().length >= 10) {
+        savedPhoneAccount = phoneInput.trim();
+        document.getElementById('save-status-text').classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById('save-status-text').classList.add('hidden');
+        }, 3000);
+      } else {
+        alert("እባክዎ ትክክለኛ የቴሌብር ስልክ ቁጥር ያስገቡ!");
+      }
+    }
+
+    // ⛔ Withdrawal Logic with 500 ETB Minimum Limit
     function submitWithdraw() {
-      const amount = document.getElementById('with-amount').value;
-      const phone = document.getElementById('with-phone').value;
+      const amountInput = document.getElementById('with-amount').value;
       const uName = document.getElementById('user-display-name').innerText;
 
-      if(amount && phone) {
+      if(!savedPhoneAccount) {
+        alert("እባክዎ መጀመሪያ ከላይ የቴሌብር ስልክ ቁጥርዎን አስገብተው 'Save' ያድርጉ!");
+        return;
+      }
+
+      if(amountInput) {
+        const amount = parseFloat(amountInput);
+        
+        // Checking the 500 ETB Minimum Constraint
+        if (amount < 500) {
+          alert("ያልተፈቀደ ሙከራ! አነስተኛው የማውጫ መጠን 500 ETB ነው። (Minimum withdrawal is 500 ETB)");
+          return;
+        }
+
         if(currentBalance >= amount || isAdminUser) {
-          if(!isAdminUser) currentBalance -= parseFloat(amount);
+          if(!isAdminUser) currentBalance -= amount;
           
           pendingWithdrawals.push({
             id: Date.now(),
             user: uName,
-            amount: parseFloat(amount),
-            phone: phone
+            amount: amount,
+            phone: savedPhoneAccount
           });
 
           updateUI();
           refreshAdminPanel();
-          alert(`የ ${amount} ETB የማውጫ ጥያቄዎ ለአድሚን ደርሷል። በቅርቡ ይላካል!`);
+          alert(`የ ${amount} ETB የማውጫ ጥያቄዎ ለአድሚን ደርሷል። የተቀመጠው አካውንት ቁጥርዎ፡ ${savedPhoneAccount} ነው።`);
           document.getElementById('with-amount').value = '';
-          document.getElementById('with-phone').value = '';
         } else {
           alert("በቂ ባላንስ የለዎትም!");
         }
       } else {
-        alert("እባክዎ ሙሉ መረጃ ያስገቡ");
+        alert("እባክዎ የገንዘብ መጠን ያስገቡ");
       }
     }
 
@@ -484,15 +549,12 @@
       document.getElementById('today-earning').innerText = `${todayEarning.toFixed(2)} ETB`;
     }
 
-    // ================= 🔴 EXCLUSIVE ADMIN PANEL CONTROLLERS =================
+    // ================= 🔴 ADMIN CONTROLLERS =================
     function refreshAdminPanel() {
       document.getElementById('admin-total-users').innerText = globalUsersCount;
-      
-      // Calculate Total queues
       const depQueue = document.getElementById('admin-deposit-queue');
       const withQueue = document.getElementById('admin-withdraw-queue');
       
-      // Render Deposits
       if(pendingDeposits.length === 0) {
         depQueue.innerHTML = `<p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የገቢ ጥያቄ የለም።</p>`;
       } else {
@@ -514,7 +576,6 @@
         });
       }
 
-      // Render Withdrawals
       if(pendingWithdrawals.length === 0) {
         withQueue.innerHTML = `<p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የወጪ ጥያቄ የለም።</p>`;
       } else {
@@ -528,7 +589,7 @@
               <p class="text-[11px] text-emerald-400 font-mono">${wit.amount} ETB | Phone: ${wit.phone}</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="approveWithdraw(${wit.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Paid (አስተላልፌያለሁ)</button>
+              <button onclick="approveWithdraw(${wit.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Paid</button>
               <button onclick="rejectWithdraw(${wit.id})" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Reject</button>
             </div>
           `;
@@ -537,37 +598,31 @@
       }
     }
 
-    // Admin Core Approval Functions
     function approveDeposit(id, amount) {
       pendingDeposits = pendingDeposits.filter(d => d.id !== id);
-      // Increase Admin Analytics or simulation
       document.getElementById('admin-total-deposits').innerText = (parseFloat(document.getElementById('admin-total-deposits').innerText) + amount).toFixed(2);
-      
-      // If admin is doing it for themselves in test
       if(isAdminUser) {
         currentBalance += amount;
         updateUI();
       }
-      
       refreshAdminPanel();
-      alert("የገቢ ጥያቄው ተረጋግጧል! የተጠቃሚው አካውንት ላይ ብሩ ገቢ ሆኗል።");
+      alert("የገቢ ጥያቄው ፀድቋል!");
     }
 
     function rejectDeposit(id) {
       pendingDeposits = pendingDeposits.filter(d => d.id !== id);
       refreshAdminPanel();
-      alert("የገቢ ጥያቄው ውድቅ (Rejected) ተደርጓል።");
+      alert("የገቢ ጥያቄው ውድቅ ተደርጓል።");
     }
 
     function approveWithdraw(id) {
-      // Find amount to log
       const item = pendingWithdrawals.find(w => w.id === id);
       if(item) {
         document.getElementById('admin-total-withdrawals').innerText = (parseFloat(document.getElementById('admin-total-withdrawals').innerText) + item.amount).toFixed(2);
       }
       pendingWithdrawals = pendingWithdrawals.filter(w => w.id !== id);
       refreshAdminPanel();
-      alert("የወጪ ጥያቄው 'Paid' ተብሎ ተመዝግቧል።");
+      alert("የወጪ ጥያቄው 'Paid' ተብሏል።");
     }
 
     function rejectWithdraw(id) {
