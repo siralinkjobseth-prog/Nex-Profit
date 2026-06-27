@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nex Profit - Telegram Mini App (Admin Edition)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .page { display: none; }
+    .page.active { display: flex; }
+    body { -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-slate-950 text-white font-sans antialiased min-h-screen flex flex-col justify-between select-none">
+
+  <div id="splash-screen" class="page active fixed inset-0 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex-col items-center justify-center z-50">
+    <div class="text-center space-y-4 animate-bounce">
+      <div class="w-24 h-24 bg-gradient-to-tr from-blue-500 to-cyan-400 rounded-3xl flex items-center justify-center mx-auto shadow-lg shadow-blue-500/30">
+        <i class="fa-solid fa-chart-line text-4xl text-white"></i>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-wider bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">NEX PROFIT</h1>
+      <p class="text-slate-400 text-sm tracking-widest">INVEST FOR FUTURE</p>
+    </div>
+    <div class="w-48 h-1.5 bg-slate-800 rounded-full mt-12 overflow-hidden">
+      <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full animate-[loading_2s_ease-in-out_infinite]" style="width: 40%"></div>
+    </div>
+  </div>
+
+  <div id="auth-page" class="page flex-col items-center justify-center p-6 my-auto">
+    <div class="w-full max-w-md bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-xl">
+      
+      <div class="flex border-b border-slate-800 mb-6">
+        <button id="tab-signup-btn" onclick="switchAuthTab('signup')" class="w-1/2 pb-3 text-center border-b-2 border-blue-500 text-blue-400 font-semibold transition">Sign Up</button>
+        <button id="tab-login-btn" onclick="switchAuthTab('login')" class="w-1/2 pb-3 text-center border-b-2 border-transparent text-slate-400 font-semibold transition">Login</button>
+      </div>
+
+      <form id="signup-form" onsubmit="handleAuth(event, 'signup')" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Full Name (ወይም Admin ID ያስገቡ)</label>
+          <input type="text" id="signup-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition" placeholder="John Doe">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Password</label>
+          <input type="password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition" placeholder="••••••••">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Confirm Password</label>
+          <input type="password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition" placeholder="••••••••">
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 font-semibold py-3 rounded-xl shadow-lg shadow-blue-600/20 active:scale-[0.98] transition mt-2">Create Account</button>
+      </form>
+
+      <form id="login-form" onsubmit="handleAuth(event, 'login')" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Full Name / Admin ID</label>
+          <input type="text" id="login-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition" placeholder="John Doe">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Password</label>
+          <input type="password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition" placeholder="••••••••">
+        </div>
+        <div class="text-right">
+          <button type="button" onclick="showForgetPassword()" class="text-xs text-blue-400 hover:underline">Forgot Password?</button>
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 font-semibold py-3 rounded-xl shadow-lg shadow-blue-600/20 active:scale-[0.98] transition">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <main id="main-dashboard" class="page flex-col flex-1 pb-24 overflow-y-auto hidden">
+    
+    <div class="flex items-center justify-between p-4 bg-slate-900/40 border-b border-slate-900 sticky top-0 backdrop-blur-md z-40">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <i class="fa-solid fa-user text-xs"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400">Welcome back,</p>
+          <h4 id="user-display-name" class="text-sm font-bold">User</h4>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="admin-nav-shortcut" onclick="switchTab('admin')" class="hidden bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-red-400/30 flex items-center gap-1 transition">
+          <i class="fa-solid fa-lock-open animate-pulse"></i> Admin Panel
+        </button>
+        <span id="user-status-badge" class="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-1 rounded-full border border-emerald-500/20">Verified</span>
+      </div>
+    </div>
+
+    <div class="p-4 flex-1">
+      
+      <section id="home-tab" class="dashboard-tab space-y-4">
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+          <div class="absolute right-[-10%] bottom-[-20%] text-white/5 text-9xl font-bold"><i class="fa-solid fa-wallet"></i></div>
+          <p class="text-blue-100 text-xs font-medium tracking-wider mb-1">TOTAL BALANCE</p>
+          <h2 class="text-3xl font-black mb-4"><span id="user-balance">0.00</span> <span class="text-lg font-normal">ETB</span></h2>
+          <div class="flex space-x-3">
+            <button onclick="switchTab('wallet')" class="flex-1 bg-white/10 backdrop-blur-md hover:bg-white/20 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-arrow-down"></i> Deposit</button>
+            <button onclick="switchTab('wallet')" class="flex-1 bg-slate-950/40 hover:bg-slate-950/60 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-4">
+            <p class="text-xs text-slate-400 mb-1">Active Investments</p>
+            <p id="active-invest-count" class="text-lg font-bold text-cyan-400">0 Packages</p>
+          </div>
+          <div class="bg-slate-900/60 border border-slate-800/60 rounded-xl p-4">
+            <p class="text-xs text-slate-400 mb-1">Today's Earnings</p>
+            <p id="today-earning" class="text-lg font-bold text-emerald-400">0.00 ETB</p>
+          </div>
+        </div>
+
+        <div class="bg-blue-500/5 border border-blue-500/10 rounded-xl p-4 flex gap-3 items-start">
+          <i class="fa-solid fa-circle-info text-blue-400 mt-0.5"></i>
+          <p class="text-xs text-slate-400 leading-relaxed">አዲስ ጥቅል በመግዛት ዕለታዊ ገቢዎን ያሳድጉ። በየ24 ሰዓቱ የዕለት ስራዎችን መስራት አይርሱ።</p>
+        </div>
+      </section>
+
+      <section id="invest-tab" class="dashboard-tab space-y-4 hidden">
+        <div class="mb-2">
+          <h3 class="text-lg font-bold">Investment Packages</h3>
+          <p class="text-xs text-slate-400">ከደረጃ 1 እስከ 10 የሚፈልጉትን መርጠው ኢንቨስት ያድርጉ</p>
+        </div>
+        <div id="packages-container" class="space-y-3"></div>
+      </section>
+
+      <section id="wallet-tab" class="dashboard-tab space-y-5 hidden">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            <h3>Deposit Money (ገንዘብ ማስገቢያ)</h3>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <p class="text-xs text-slate-400">እባክዎ ወደሚከተለው የቴሌብር አካውንት ገንዘብ ያስገቡ፡</p>
+            <div class="flex justify-between items-center bg-slate-900 p-2 rounded-lg">
+              <span class="text-sm font-mono text-blue-400">0954406366</span>
+              <span class="text-xs bg-slate-800 px-2 py-1 rounded text-slate-300">Telebirr</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-300">Account Name: <span class="text-white">Temesgen</span></p>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs text-slate-400">ያስገቡትን የገንዘብ መጠን እና የግብይት ቁጥር (Txn ID) ያስገቡ</label>
+            <input type="number" id="dep-amount" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Amount in ETB">
+            <input type="text" id="dep-txnid" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Transaction ID / Reference">
+            <button onclick="submitDeposit()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs shadow-lg active:scale-95 transition">Submit Payment Request</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <i class="fa-solid fa-building-columns"></i>
+            <h3>Withdraw Money (ገንዘብ ማውጫ)</h3>
+          </div>
+          <div class="space-y-3">
+            <input type="number" id="with-amount" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Min. 100 ETB">
+            <input type="text" id="with-phone" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" placeholder="Telebirr Phone Number">
+            <button onclick="submitWithdraw()" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs shadow-lg active:scale-95 transition">Withdraw Now</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="about-tab" class="dashboard-tab space-y-4 hidden">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4 text-center">
+          <div class="w-16 h-16 bg-blue-600/10 border border-blue-500/20 rounded-2xl flex items-center justify-center mx-auto text-blue-400 text-2xl">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="text-xl font-bold">About Nex Profit</h3>
+          <p class="text-xs text-slate-400 leading-relaxed text-justify">
+            Nex Profit ተአማኒ እና ዘመናዊ የቴሌግራም ሚኒ አፕ የኢንቨስትመንት ፕላትፎርም ነው። ተጠቃሚዎች ከተለያዩ የኢንቨስትመንት ደረጃዎች (Level 1 - 10) በመምረጥ አቅማቸው የፈቀደውን ያህል አስገብተው በየቀኑ አስተማማኝ ትርፍ የሚያገኙበት ስራ ነው። በፈጣን የገንዘብ ማስገቢያ እና ማውጫ ሲስተማችን እንዲሁም በቀላል የዕለት ተዕለት ተግባራት (Daily Tasks) ህይወትዎን ያቅልሉ።
+          </p>
+        </div>
+      </section>
+
+      <section id="daily-task-tab" class="dashboard-tab space-y-4 hidden">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center space-y-6">
+          <div>
+            <h3 class="text-lg font-bold">ዕለታዊ ተግባር (Daily Task)</h3>
+            <p class="text-xs text-slate-400 mt-1">በየ 24 ሰዓቱ አንዴ 30 ሰከንድ በመጠበቅ ነፃ የዕለት ገቢዎን ያግኙ</p>
+          </div>
+          <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-4 border-slate-800"></div>
+            <div id="timer-progress" class="absolute inset-0 rounded-full border-4 border-blue-500 border-t-transparent animate-spin hidden"></div>
+            <div class="text-center">
+              <span id="countdown-text" class="text-3xl font-black">30</span>
+              <p class="text-[10px] uppercase text-slate-500 tracking-wider">Seconds</p>
+            </div>
+          </div>
+          <button id="start-task-btn" onclick="startDailyTask()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 font-bold py-3 rounded-xl shadow-lg active:scale-95 transition">
+            <i class="fa-solid fa-play mr-1"></i> Start Task (+10 ETB)
+          </button>
+          <p id="task-status-msg" class="text-xs text-amber-400 hidden">እባክዎ ገጹን ሳይዘጉ 30 ሰከንድ ይጠብቁ...</p>
+        </div>
+      </section>
+
+      <section id="admin-tab" class="dashboard-tab space-y-6 hidden">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div>
+            <h3 class="text-lg font-black text-red-400">🛡️ Admin Command Center</h3>
+            <p class="text-[11px] text-slate-400">ቁጥጥር፣ የገቢ እና ወጪ ማረጋገጫ ፓነል</p>
+          </div>
+          <span class="bg-red-500/10 text-red-400 text-xs px-2 py-0.5 rounded border border-red-500/20 font-mono">ROOT</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">ተመዝጋቢ</span>
+            <span id="admin-total-users" class="text-base font-bold text-white">1</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">ጠቅላላ ገቢ</span>
+            <span id="admin-total-deposits" class="text-base font-bold text-amber-400">0.00</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">ጠቅላላ ወጪ</span>
+            <span id="admin-total-withdrawals" class="text-base font-bold text-emerald-400">0.00</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-clock text-amber-500"></i> የሚጠባበቁ ገቢዎች (Pending Deposits)</h4>
+          <div id="admin-deposit-queue" class="space-y-2 max-h-48 overflow-y-auto">
+            <p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የገቢ ጥያቄ የለም።</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-clock text-emerald-500"></i> የሚጠባበቁ ወጪዎች (Pending Withdrawals)</h4>
+          <div id="admin-withdraw-queue" class="space-y-2 max-h-48 overflow-y-auto">
+            <p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የወጪ ጥያቄ የለም።</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 px-4 py-2 flex justify-between items-center z-40 hidden">
+    <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-blue-500 flex-1 py-1">
+      <i class="fa-solid fa-house text-lg"></i><span class="text-[10px] font-medium">Home</span>
+    </button>
+    <button onclick="switchTab('invest')" id="nav-invest" class="flex flex-col items-center gap-1 text-slate-400 flex-1 py-1">
+      <i class="fa-solid fa-layer-group text-lg"></i><span class="text-[10px] font-medium">Invest</span>
+    </button>
+    <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center gap-1 text-slate-400 flex-1 py-1">
+      <i class="fa-solid fa-wallet text-lg"></i><span class="text-[10px] font-medium">Wallet</span>
+    </button>
+    <button onclick="switchTab('daily-task')" id="nav-daily-task" class="flex flex-col items-center gap-1 text-slate-400 flex-1 py-1">
+      <i class="fa-solid fa-calendar-check text-lg"></i><span class="text-[10px] font-medium">Tasks</span>
+    </button>
+    <button onclick="switchTab('about')" id="nav-about" class="flex flex-col items-center gap-1 text-slate-400 flex-1 py-1">
+      <i class="fa-solid fa-circle-info text-lg"></i><span class="text-[10px] font-medium">About</span>
+    </button>
+  </nav>
+
+  <script>
+    // App Security Context
+    const SYSTEM_ADMIN_ID = "8252240240"; // 🔴 ያንተ መለያ ID! ስትመዘገብ ወይም ስትገባ በዚህ ስም ግባ።
+    let isAdminUser = false;
+
+    // User State
+    let currentBalance = 0.00;
+    let activePackages = 0;
+    let todayEarning = 0.00;
+    let canDoTask = true;
+
+    // Simulated Central Admin Database Data (In-Memory Queue)
+    let globalUsersCount = 124; // Mocking starter registered users
+    let pendingDeposits = [
+      { id: 101, user: "Abebe Kassahun", amount: 1000, txn: "TXN984310" },
+      { id: 102, user: "Chala Kebede", amount: 5000, txn: "TXN112049" }
+    ];
+    let pendingWithdrawals = [
+      { id: 201, user: "Aster Tolossa", amount: 1200, phone: "0911223344" }
+    ];
+
+    const packages = [
+      { level: 1, cost: 200, daily: 15 },
+      { level: 2, cost: 500, daily: 40 },
+      { level: 3, cost: 1000, daily: 85 },
+      { level: 4, cost: 2000, daily: 180 },
+      { level: 5, cost: 5000, daily: 480 },
+      { level: 6, cost: 10000, daily: 1000 },
+      { level: 7, cost: 20000, daily: 2200 },
+      { level: 8, cost: 40000, daily: 4600 },
+      { level: 9, cost: 70000, daily: 8500 },
+      { level: 10, cost: 100000, daily: 13000 }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('splash-screen').classList.replace('active', 'hidden');
+        document.getElementById('auth-page').classList.add('active');
+      }, 2500);
+      renderPackages();
+      refreshAdminPanel();
+    });
+
+    function switchAuthTab(type) {
+      const signUpForm = document.getElementById('signup-form');
+      const loginForm = document.getElementById('login-form');
+      const signUpBtn = document.getElementById('tab-signup-btn');
+      const loginBtn = document.getElementById('tab-login-btn');
+
+      if (type === 'signup') {
+        signUpForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        signUpBtn.className = "w-1/2 pb-3 text-center border-b-2 border-blue-500 text-blue-400 font-semibold transition";
+        loginBtn.className = "w-1/2 pb-3 text-center border-b-2 border-transparent text-slate-400 font-semibold transition";
+      } else {
+        signUpForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        signUpBtn.className = "w-1/2 pb-3 text-center border-b-2 border-transparent text-slate-400 font-semibold transition";
+        loginBtn.className = "w-1/2 pb-3 text-center border-b-2 border-blue-500 text-blue-400 font-semibold transition";
+      }
+    }
+
+    // Auth Engine with Security Check
+    function handleAuth(event, type) {
+      event.preventDefault();
+      const inputName = type === 'signup' ? document.getElementById('signup-name').value : document.getElementById('login-name').value;
+      
+      // Check if user is entering using the MASTER ADMIN ID
+      if(inputName.trim() === SYSTEM_ADMIN_ID) {
+        isAdminUser = true;
+        document.getElementById('admin-nav-shortcut').classList.remove('hidden');
+        document.getElementById('user-status-badge').className = "bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-1 rounded-full border border-red-500/20";
+        document.getElementById('user-status-badge').innerText = "System Owner";
+        document.getElementById('user-display-name').innerText = "Temesgen (Admin)";
+      } else {
+        isAdminUser = false;
+        document.getElementById('admin-nav-shortcut').classList.add('hidden');
+        document.getElementById('user-display-name').innerText = inputName;
+      }
+
+      document.getElementById('auth-page').classList.replace('active', 'hidden');
+      document.getElementById('main-dashboard').classList.add('active');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+    }
+
+    function showForgetPassword() {
+      alert("Please contact Admin to reset your password.");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.dashboard-tab').forEach(tab => tab.classList.add('hidden'));
+      document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+
+      document.querySelectorAll('#bottom-nav button').forEach(btn => btn.className = "flex flex-col items-center gap-1 text-slate-400 flex-1 py-1");
+      const activeNavBtn = document.getElementById(`nav-${tabId}`);
+      if(activeNavBtn) {
+        activeNavBtn.className = "flex flex-col items-center gap-1 text-blue-500 flex-1 py-1";
+      }
+    }
+
+    function renderPackages() {
+      const container = document.getElementById('packages-container');
+      container.innerHTML = '';
+      packages.forEach(pkg => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex justify-between items-center hover:border-slate-700 transition";
+        card.innerHTML = `
+          <div class="space-y-1">
+            <span class="bg-blue-500/10 text-blue-400 text-[10px] font-extrabold px-2 py-0.5 rounded border border-blue-500/20">LEVEL ${pkg.level}</span>
+            <h4 class="font-bold text-sm text-slate-100">Cost: ${pkg.cost} ETB</h4>
+            <p class="text-xs text-emerald-400 font-medium">Daily profit: +${pkg.daily} ETB</p>
+          </div>
+          <button onclick="buyPackage(${pkg.cost}, ${pkg.level})" class="bg-blue-600 hover:bg-blue-500 font-bold px-4 py-2 rounded-lg text-xs tracking-wide active:scale-95 transition">Invest</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function buyPackage(cost, level) {
+      if (currentBalance >= cost) {
+        currentBalance -= cost;
+        activePackages++;
+        updateUI();
+        alert(`Successfully invested in Level ${level}!`);
+      } else {
+        alert("insufficient balance! እባክዎ መጀመሪያ በWallet በኩል ገንዘብ ያስገቡ።");
+        switchTab('wallet');
+      }
+    }
+
+    function startDailyTask() {
+      if (!canDoTask) {
+        alert("የዛሬውን ተግባር ጨርሰዋል። እባክዎ ከ24 ሰዓት በኋላ እንደገና ይሞክሩ።");
+        return;
+      }
+
+      const btn = document.getElementById('start-task-btn');
+      const progress = document.getElementById('timer-progress');
+      const text = document.getElementById('countdown-text');
+      const msg = document.getElementById('task-status-msg');
+
+      btn.disabled = true;
+      btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-3 rounded-xl cursor-not-allowed";
+      progress.classList.remove('hidden');
+      msg.classList.remove('hidden');
+
+      let count = 30;
+      text.innerText = count;
+
+      const countdown = setInterval(() => {
+        count--;
+        text.innerText = count;
+
+        if (count <= 0) {
+          clearInterval(countdown);
+          progress.classList.add('hidden');
+          msg.classList.add('hidden');
+          
+          currentBalance += 10;
+          todayEarning += 10;
+          canDoTask = false;
+          updateUI();
+
+          text.innerText = "✓";
+          btn.innerText = "Task Completed";
+          alert("እንኳን ደስ አለዎት! 10 ETB ወደ አካውንትዎ ገብቷል።");
+        }
+      }, 1000);
+    }
+
+    // Wallet Action pushing to Admin Queues
+    function submitDeposit() {
+      const amount = document.getElementById('dep-amount').value;
+      const txn = document.getElementById('dep-txnid').value;
+      const uName = document.getElementById('user-display-name').innerText;
+      
+      if(amount && txn) {
+        // Push to real-time admin queue
+        pendingDeposits.push({
+          id: Date.now(),
+          user: uName,
+          amount: parseFloat(amount),
+          txn: txn
+        });
+        
+        alert("የማስገቢያ ጥያቄዎ ለቴምስገን (Admin) ደርሷል። ሲስተሙ ሲያረጋግጥ ባላንስዎ ላይ ይጨመራል።");
+        refreshAdminPanel();
+        
+        document.getElementById('dep-amount').value = '';
+        document.getElementById('dep-txnid').value = '';
+      } else {
+        alert("እባክዎ ሙሉ መረጃ ያስገቡ");
+      }
+    }
+
+    function submitWithdraw() {
+      const amount = document.getElementById('with-amount').value;
+      const phone = document.getElementById('with-phone').value;
+      const uName = document.getElementById('user-display-name').innerText;
+
+      if(amount && phone) {
+        if(currentBalance >= amount || isAdminUser) {
+          if(!isAdminUser) currentBalance -= parseFloat(amount);
+          
+          pendingWithdrawals.push({
+            id: Date.now(),
+            user: uName,
+            amount: parseFloat(amount),
+            phone: phone
+          });
+
+          updateUI();
+          refreshAdminPanel();
+          alert(`የ ${amount} ETB የማውጫ ጥያቄዎ ለአድሚን ደርሷል። በቅርቡ ይላካል!`);
+          document.getElementById('with-amount').value = '';
+          document.getElementById('with-phone').value = '';
+        } else {
+          alert("በቂ ባላንስ የለዎትም!");
+        }
+      } else {
+        alert("እባክዎ ሙሉ መረጃ ያስገቡ");
+      }
+    }
+
+    function updateUI() {
+      document.getElementById('user-balance').innerText = currentBalance.toFixed(2);
+      document.getElementById('active-invest-count').innerText = `${activePackages} Packages`;
+      document.getElementById('today-earning').innerText = `${todayEarning.toFixed(2)} ETB`;
+    }
+
+    // ================= 🔴 EXCLUSIVE ADMIN PANEL CONTROLLERS =================
+    function refreshAdminPanel() {
+      document.getElementById('admin-total-users').innerText = globalUsersCount;
+      
+      // Calculate Total queues
+      const depQueue = document.getElementById('admin-deposit-queue');
+      const withQueue = document.getElementById('admin-withdraw-queue');
+      
+      // Render Deposits
+      if(pendingDeposits.length === 0) {
+        depQueue.innerHTML = `<p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የገቢ ጥያቄ የለም።</p>`;
+      } else {
+        depQueue.innerHTML = '';
+        pendingDeposits.forEach(dep => {
+          const item = document.createElement('div');
+          item.className = "bg-slate-900 border border-slate-800 p-3 rounded-xl flex justify-between items-center";
+          item.innerHTML = `
+            <div>
+              <p class="text-xs font-bold text-white">${dep.user}</p>
+              <p class="text-[11px] text-amber-400 font-mono">${dep.amount} ETB | Txn: ${dep.txn}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="approveDeposit(${dep.id}, ${dep.amount})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Approve</button>
+              <button onclick="rejectDeposit(${dep.id})" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Reject</button>
+            </div>
+          `;
+          depQueue.appendChild(item);
+        });
+      }
+
+      // Render Withdrawals
+      if(pendingWithdrawals.length === 0) {
+        withQueue.innerHTML = `<p class="text-xs text-slate-500 italic p-3 text-center bg-slate-900/30 rounded-xl">ምንም የሚጠባበቅ የወጪ ጥያቄ የለም።</p>`;
+      } else {
+        withQueue.innerHTML = '';
+        pendingWithdrawals.forEach(wit => {
+          const item = document.createElement('div');
+          item.className = "bg-slate-900 border border-slate-800 p-3 rounded-xl flex justify-between items-center";
+          item.innerHTML = `
+            <div>
+              <p class="text-xs font-bold text-white">${wit.user}</p>
+              <p class="text-[11px] text-emerald-400 font-mono">${wit.amount} ETB | Phone: ${wit.phone}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="approveWithdraw(${wit.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Paid (አስተላልፌያለሁ)</button>
+              <button onclick="rejectWithdraw(${wit.id})" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded text-[10px] transition">Reject</button>
+            </div>
+          `;
+          withQueue.appendChild(item);
+        });
+      }
+    }
+
+    // Admin Core Approval Functions
+    function approveDeposit(id, amount) {
+      pendingDeposits = pendingDeposits.filter(d => d.id !== id);
+      // Increase Admin Analytics or simulation
+      document.getElementById('admin-total-deposits').innerText = (parseFloat(document.getElementById('admin-total-deposits').innerText) + amount).toFixed(2);
+      
+      // If admin is doing it for themselves in test
+      if(isAdminUser) {
+        currentBalance += amount;
+        updateUI();
+      }
+      
+      refreshAdminPanel();
+      alert("የገቢ ጥያቄው ተረጋግጧል! የተጠቃሚው አካውንት ላይ ብሩ ገቢ ሆኗል።");
+    }
+
+    function rejectDeposit(id) {
+      pendingDeposits = pendingDeposits.filter(d => d.id !== id);
+      refreshAdminPanel();
+      alert("የገቢ ጥያቄው ውድቅ (Rejected) ተደርጓል።");
+    }
+
+    function approveWithdraw(id) {
+      // Find amount to log
+      const item = pendingWithdrawals.find(w => w.id === id);
+      if(item) {
+        document.getElementById('admin-total-withdrawals').innerText = (parseFloat(document.getElementById('admin-total-withdrawals').innerText) + item.amount).toFixed(2);
+      }
+      pendingWithdrawals = pendingWithdrawals.filter(w => w.id !== id);
+      refreshAdminPanel();
+      alert("የወጪ ጥያቄው 'Paid' ተብሎ ተመዝግቧል።");
+    }
+
+    function rejectWithdraw(id) {
+      pendingWithdrawals = pendingWithdrawals.filter(w => w.id !== id);
+      refreshAdminPanel();
+      alert("የወጪ ጥያቄው ውድቅ ተደርጓል።");
+    }
+  </script>
+</body>
+</html>
